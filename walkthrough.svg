@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="310" viewBox="0 0 1060 310" role="img" aria-label="An 85,000 dollar limit exceeds two scheduled vehicle values by 5,000 dollars. The application flags the difference for human review.">
+<rect width="1060" height="310" rx="20" fill="#102340"/>
+<g font-family="DejaVu Sans, sans-serif" fill="white">
+<text x="35" y="43" font-size="15" fill="#ffdc65" letter-spacing="2">01 / 12   ·   INSURANCE</text>
+<text x="35" y="88" font-weight="bold" font-size="34">Underwriter Assist</text>
+<text x="1020" y="83" text-anchor="end" font-size="18" fill="#bfcfeb">Synthetic commercial auto submission</text>
+<rect x="34" y="117" width="307" height="160" rx="14" fill="#213855"/>
+<rect x="375" y="117" width="307" height="160" rx="14" fill="#213855"/>
+<rect x="716" y="117" width="310" height="160" rx="14" fill="#ffdc65"/>
+<g font-size="17"><text x="56" y="155">Requested limit</text><text x="397" y="155">Vehicle schedule</text><text x="738" y="155" fill="#102340">Difference</text></g>
+<g font-size="38" font-weight="bold"><text x="56" y="212">$85,000</text><text x="397" y="212">$80,000</text><text x="738" y="212" fill="#102340">$5,000</text></g>
+<g font-size="16" fill="#c5d6f9"><text x="56" y="250">From the submission text</text><text x="397" y="250">$45,000 + $35,000</text><text x="738" y="250" fill="#102340">Flag for underwriter review</text></g>
+</g></svg>
