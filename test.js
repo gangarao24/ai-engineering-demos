@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const html=require('node:fs').readFileSync('index.html','utf8');
+const script=html.split('<script>')[1].split('</script>')[0];
+new Function(script);
+const demos=new Function(script.split('let active;')[0]+';return projects')();
+assert.equal(demos.length,12);
+const expected=['Review required','Batch checked','Evidence found','Draft only','Suggested route','Evidence found','Evidence found','Suggested route','Milling','Inspect wafer','Simulated alert','Topics counted'];
+demos.forEach(({name,fields,run},i)=>{
+ const [state,detail]=run(...fields.map(f=>f[1]));
+ assert.equal(state,expected[i]);
+ assert.ok(Object.keys(detail).length);
+ console.log(name,state);
+});
+assert.equal(demos[0].run('Limit: 80000','A,45000\nB,35000')[0],'Amounts match');
+assert.equal(demos[0].run('No value','A,15')[0],'Review required');
+assert.match(demos[1].run('A,5,N\nA,7,N','6')[1]['Record audit'],/REJECT/);
+assert.equal(demos[2].run('zzzzz')[0],'No match');
+assert.equal(demos[4].run('order invoice')[0],'Manual review');
+assert.equal(demos[9].run('51,55','5')[0],'Within band');
+assert.equal(demos[0].run('Limit: $80,000.50','A,80000.50')[0],'Amounts match');
+assert.throws(()=>demos[0].run('Limit: 100','A,-100'));
