@@ -67,7 +67,7 @@ header a{font-size:12px}
 
 </style>
 <body>
-<header><div><i>VG</i><strong>V Ganga Rao</strong><a href="https://github.com/gangarao24">GitHub ↗</a><a href="https://linkedin.com/in/ganga-rao">LinkedIn ↗</a></div></header>
+<header><div><i>VG</i><strong>V Ganga Rao</strong><a href="https://github.com/gangarao24/ai-engineering-demos">Source ↗</a><a href="https://linkedin.com/in/ganga-rao">LinkedIn ↗</a></div></header>
 <main><nav id="menu" aria-label="Project list"></nav><article><select id="picker" aria-label="Choose demo"></select>
 <div class="hero"><svg viewBox="0 0 240 200" aria-hidden="true"><g stroke="#89b6ff" fill="#2354d3" stroke-width="1.5"><path d="M18 64L117 9 216 64 117 119Z M18 64V135L117 191 216 135V64M117 119V191" fill="none"/><path d="M18 110L117 55 216 110 117 166Z"/><path d="M18 87L117 32 216 87 117 143Z" fill="#4871ed"/><path d="M18 64L117 9 216 64 117 119Z" fill="#688ffe"/><path d="M68 64L117 37 166 64 117 91Z" fill="#ffdb63" stroke="white"/><circle cx="18" cy="64" r="5" fill="white"/><circle cx="216" cy="135" r="5" fill="white"/></g></svg><small id="category"></small><h1 id="title"></h1><p id="intro"></p></div>
 <div id="flow" class="flow"></div><div class="grid"><section class="box"><h2>Try a scenario</h2><form id="form"><div id="fields"></div><div class="actions"><button id="run">Run demo →</button><button type="button" id="reset">Reset</button></div></form></section>
@@ -89,7 +89,10 @@ const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
 add('Underwriter Assist','Agentic AI','Compare an insurance submission with its vehicle schedule. Find supporting text and flag discrepancies before approval.','Document embedding|Excel parsing|Underwriter review',
 [['Submission text','Fleet auto coverage for Cedar Transit. Limit: 85000. Effective July 1.','area'],['Sheet rows · vehicle, value','Van A, 45000\nVan B, 35000','area']],
 'Palantir Foundry workflow recreated with two local steps. A local retrieval function ranks sentences by word overlap. A second function reads comma-separated rows copied from a sheet. A rule extracts the limit. Change 85000 to 80000 to reconcile. No workbook upload or LLM is required.',
-(s,t)=>{let a=rank('limit',s.split(/(?<!\d)\.|\.(?!\d)|[!?]/).filter(v=>words(v).size)),m=s.match(/\blimit\s*:?\s*\$?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,]|\.\d)/i),r=rows(t,2),v=r.reduce((a,b)=>a+num(b[1]),0),d=m?Math.round((num(m[1].replaceAll(',','')+'.'+(m[2]||'0'))-v)*100)/100:null;
+(s,t)=>{const sentences=s.split(/(?<!\d)\.|\.(?!\d)|[!?]/).filter(v => words(v).size)
+    .map((sentence, i) => [i, sentence.trim()]);
+ const a = rank('limit', sentences);
+ const m=s.match(/\blimit\s*:?\s*\$?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,]|\.\d)/i),r=rows(t,2),v=r.reduce((a,b)=>a+num(b[1]),0),d=m?Math.round((num(m[1].replaceAll(',','')+'.'+(m[2]||'0'))-v)*100)/100:null;
 return [d===0?'Amounts match':'Review required',{'Retrieved evidence':a.find(x=>x[2]>0)?.[1].trim()||'No match','Extracted limit':m?money(v+d):'Missing','Schedule total':money(v)+' · '+r.length+' vehicles','Limit minus schedule':d===null?'Provide a numeric limit':money(d)},d!==0]});
 
 add('Claims data quality','Data engineering','Test records before a claims load. See which rows pass, carry warnings or fail.','Parse claim rows|Apply rules|Route records',[['ID, amount, region','C01,120,East\nC02,25000,Unknown\nC03,-4,West','area'],['Warning threshold','20000']],
