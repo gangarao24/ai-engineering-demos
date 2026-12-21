@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V Ganga Rao • AI engineering demos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#142743;font:15px/1.5 system-ui,sans-serif}
+header{background:#10223e;color:white}
+header div,main{max-width:1240px;margin:auto;display:flex;align-items:center;padding:19px 4%;gap:16px}
+strong{font-size:18px}
+a{color:inherit;text-decoration:none}
+header a:first-of-type{margin-left:auto}
+header a{font-size:14px;color:#dee8fb}
+i{font-style:normal;background:#ffdb63;color:#10223e;font-weight:900;padding:8px;border-radius:10px}
+main{align-items:stretch;gap:32px;padding-top:32px}
+nav{width:242px;flex:none}
+small,label,summary{font: bold 11px/1.5 monospace;letter-spacing:1.1px;text-transform:uppercase}
+small{color:#49628a}
+button,input,textarea,select{font:inherit;border:0;border-radius:8px;color:inherit}
+button,summary,select{cursor:pointer}
+button:hover{filter:brightness(.93)}
+nav button{display:flex;background:transparent;width:100%;text-align:left;padding:11px 8px;gap:11px;font-size:14px;align-items:center;font-weight:550}
+nav button:hover{background:#e6ecf6}
+nav button[aria-current=true]{color:white;background:#214cd2}
+nav span{font:12px monospace;opacity:.8}
+nav small{display:block;margin:15px 0 12px 8px}
+article{flex:1;min-width:0}
+.hero{background:#163fb9;color:white;border-radius:18px;padding:28px 30px;position:relative;overflow:hidden}
+.hero small{color:#ffe18a}
+.hero svg{position:absolute;right:-12px;top:0;height:100%;width:32%}
+h1{font-size:clamp(26px,3.3vw,42px);letter-spacing:-1.6px;line-height:1.15;margin:10px 0}
+p{margin:7px 0}
+.hero p{width:72%;color:#eaf0ff}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+.flow div,.box{border:1px solid #dce3ee;background:white;padding:16px;border-radius:12px}
+.flow div{font-weight:600;font-size:14px}
+.flow small{display:block;color:#3157bd;margin-bottom:4px}
+.box{padding:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+h2{margin:0;font-size:19px;letter-spacing:-.5px}
+label{display:block;margin:18px 0 6px;color:#50637f}
+textarea,input,select{width:100%;background:#f6f8fc;border:1px solid #cfd8e8;padding:10px;font:14px/1.5 monospace}
+textarea{height:85px;resize:vertical}
+#run{background:#ffda56;padding:12px 16px;font-weight:750;flex:1}
+#reset{background:white;color:#274dc4}
+.actions{display:flex;gap:10px;margin-top:14px}
+dl{margin:10px 0}
+dt{color:#61708b;font-size:13px;margin-top:10px}
+dd{margin:1px 0;border-bottom:1px solid #e4e8f0;padding-bottom:9px;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+output{display:inline-block;color:#085b52;background:#d9f7ed;font-weight:700;font-size:13px;margin-top:14px;padding:5px 10px;border-radius:6px}
+output.warn{background:#fff0cd;color:#875100}
+details{margin-top:16px}
+summary{color:#23459c}
+footer{color:#576983;font-size:13px;margin:17px 0}
+#picker{display:none}
+
+@media(max-width:850px){nav{display:none}
+#picker{display:block;margin-bottom:14px;background:white;font:600 15px system-ui}
+main{padding-top:14px}
+.hero svg{opacity:.28}
+.hero p{width:100%;position:relative}
+.hero{padding:22px}
+.grid{grid-template-columns:1fr}
+.flow div{padding:10px;font-size:12px}
+.flow small{font-size:10px}
+header div{gap:9px}
+strong{font-size:15px}
+header a{font-size:12px}
+}
+
+</style>
+<body>
+<header><div><i>VG</i><strong>V Ganga Rao</strong><a href="https://github.com/gangarao24">GitHub ↗</a><a href="https://linkedin.com/in/ganga-rao">LinkedIn ↗</a></div></header>
+<main><nav id="menu" aria-label="Project list"></nav><article><select id="picker" aria-label="Choose demo"></select>
+<div class="hero"><svg viewBox="0 0 240 200" aria-hidden="true"><g stroke="#89b6ff" fill="#2354d3" stroke-width="1.5"><path d="M18 64L117 9 216 64 117 119Z M18 64V135L117 191 216 135V64M117 119V191" fill="none"/><path d="M18 110L117 55 216 110 117 166Z"/><path d="M18 87L117 32 216 87 117 143Z" fill="#4871ed"/><path d="M18 64L117 9 216 64 117 119Z" fill="#688ffe"/><path d="M68 64L117 37 166 64 117 91Z" fill="#ffdb63" stroke="white"/><circle cx="18" cy="64" r="5" fill="white"/><circle cx="216" cy="135" r="5" fill="white"/></g></svg><small id="category"></small><h1 id="title"></h1><p id="intro"></p></div>
+<div id="flow" class="flow"></div><div class="grid"><section class="box"><h2>Try a scenario</h2><form id="form"><div id="fields"></div><div class="actions"><button id="run">Run demo →</button><button type="button" id="reset">Reset</button></div></form></section>
+<section class="box" aria-live="polite"><h2>Result</h2><output id="status"></output><dl id="results"></dl></section></div>
+<details class="box" open><summary>Engineering notes</summary><p id="notes"></p></details><footer>Independent portfolio demos • Synthetic examples • Local browser logic only. No live models, cloud services or employer code. Use fictional data.</footer></article></main>
+<script>
+const $=id=>document.getElementById(id), projects=[];
+function add(name,area,goal,flow,fields,notes,run){projects.push({name,area,goal,flow:flow.split('|'),fields,notes,run})}
+const words=s=>new Set(s.toLowerCase().match(/[a-z0-9]+/g)||[]);
+// Binary bag-of-words embeddings and cosine similarity.
+function rank(q,docs){
+ const a=words(q);
+ return docs.map(([id,t])=>{const b=words(t);return [id,t,[...a].filter(x=>b.has(x)).length/Math.sqrt(a.size*b.size)]}).sort((a,b)=>b[2]-a[2]);
+}
+function rows(s,n){return s.trim().split(/\n/).map(l=>{const r=l.split(',').map(v=>v.trim());if(r.length!==n||r.includes(''))throw Error('Each line needs '+n+' nonempty comma-separated values.');return r})}
+function num(s){if(!/^\d+(?:\.\d+)?$/.test(s.trim())||!Number.isFinite(+s))throw Error('Enter a nonnegative number.');return +s}
+const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
+
+add('Underwriter Assist','Agentic AI','Compare an insurance submission with its vehicle schedule. Find supporting text and flag discrepancies before approval.','Document embedding|Excel parsing|Underwriter review',
+[['Submission text','Fleet auto coverage for Cedar Transit. Limit: 85000. Effective July 1.','area'],['Sheet rows · vehicle, value','Van A, 45000\nVan B, 35000','area']],
+'Palantir Foundry workflow recreated with two local steps. A local retrieval function ranks sentences by word overlap. A second function reads comma-separated rows copied from a sheet. A rule extracts the limit. Change 85000 to 80000 to reconcile. No workbook upload or LLM is required.',
+(s,t)=>{let a=rank('limit',s.split(/(?<!\d)\.|\.(?!\d)|[!?]/).filter(v=>words(v).size)),m=s.match(/\blimit\s*:?\s*\$?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,]|\.\d)/i),r=rows(t,2),v=r.reduce((a,b)=>a+num(b[1]),0),d=m?Math.round((num(m[1].replaceAll(',','')+'.'+(m[2]||'0'))-v)*100)/100:null;
+return [d===0?'Amounts match':'Review required',{'Retrieved evidence':a.find(x=>x[2]>0)?.[1].trim()||'No match','Extracted limit':m?money(v+d):'Missing','Schedule total':money(v)+' · '+r.length+' vehicles','Limit minus schedule':d===null?'Provide a numeric limit':money(d)},d!==0]});
+
+add('Claims data quality','Data engineering','Test records before a claims load. See which rows pass, carry warnings or fail.','Parse claim rows|Apply rules|Route records',[['ID, amount, region','C01,120,East\nC02,25000,Unknown\nC03,-4,West','area'],['Warning threshold','20000']],
+'Illustrates a Glue and Snowflake validation workflow. This subset checks duplicate IDs, negative amounts, high values and unknown regions. Only accepted records contribute to the control total.',
+(s,t)=>{let seen=new Set(),sum=0,count=0,lim=num(t);let detail=rows(s,3).map(([id,a,r])=>{let fail=seen.has(id)||!Number.isFinite(+a)||+a<0;seen.add(id);let reasons=[+a>lim?'high value':'',/^unknown$/i.test(r)?'unknown region':''].filter(Boolean);if(!fail){sum+=+a;count++}return id+' · '+(fail?'REJECT':reasons.length?'SOFT · '+reasons.join(', '):'GOOD')});return ['Batch checked',{'Record audit':detail.join('\n'),'Accepted / rejected':count+' / '+(detail.length-count),'Control total':money(sum)}]});
+function search(name,area,goal,sample,docs,note){
+add(name,area,goal,'Tokenize|Rank sources|Show evidence',[['Query or log excerpt',sample,'area']],note+' Cosine similarity measures word overlap with three fictional sources. Scores are not probabilities.',s=>{let r=rank(s,docs).filter(x=>x[2]>0);return [r.length?'Evidence found':'No match',r.length?Object.fromEntries(r.map(([id,t,v])=>[id+' · '+v.toFixed(2),t])):{'Next step':'Try terms from the example or escalate for manual review.'},!r.length]})}
+search('Root cause analysis','Incident response','Compare a new error with prior incidents and inspect the suggested next check.','Load failed: schema mismatch on amount',[['INC-18','Schema mismatch on load. Compare amount type with target schema.'],['INC-20','Database timeout. Inspect connection pool wait times.'],['INC-32','Missing file. Verify arrival window and path.']],'A retrieval step inspired by Foundry AIP. Try “database timeout”. Verify hypotheses before action.')
+
+add('HR call assistant','Language processing','Turn a fictional call into a redacted support note.','Read transcript|Mask contacts|Draft ticket',[['Call transcript','My payroll deposit is late. Please email test@example.org or call 555-010-0123.','area']],
+'A simplified transcript-to-ticket workflow. This browser example masks common email and phone patterns only. Never use real personal data.',s=>{let t=s.replace(/[\w.+-]+@[\w.-]+/g,'[EMAIL]').replace(/\+?\d[\d ()-]{7,}\d/g,'[PHONE]');return ['Draft only',{'Queue':/pay|salary/i.test(s)?'Payroll':/leave/i.test(s)?'Leave':'HR review','First sentence':t.split(/[.!?]/)[0],Transcript:t}]})
+function classify(n,g,x,rules){add(n,'Applied ML',g,'Read issue|Match signals|Check ambiguity',[['Issue description',x,'area']],'Transparent keyword baseline for a supervised classifier. Multiple matches or no match require human triage.',s=>{let r=Object.entries(rules).filter(([k,v])=>v.test(s));return [r.length===1?'Suggested route':'Manual review',{'Matching queues':r.map(a=>a[0]).join(', ')||'None','Matched terms':r.map(a=>s.match(a[1])[0]).join(', ')||'None'},r.length!==1]})}
+classify('Issue classification','Categorize incoming issues and test ambiguous language.','Duplicate invoice charge',{Billing:/invoice|charge|refund/i,Access:/password|login/i,Orders:/order|delivery/i})
+search('Knowledge Q&A','Retrieval','Find a policy excerpt to support an answer.','How do I request leave?',[['Policy 1','Request leave through the staff portal.'],['Policy 2','Submit travel receipts within ten days.'],['Policy 3','Reset a password using the identity dashboard.']],'Illustrates retrieval before answer generation in a Lex and Bedrock workflow.')
+search('Unified support search','Enterprise search','Search across three support sources in one place.','API timeout retries',[['Jira • 47','API timeout after release.'],['Wiki • 13','Configure retries for API clients.'],['Cloud • 08','Storage quota and capacity limits.']],'Local analogue of an OpenSearch index with FastAPI retrieval.')
+classify('Ticket routing','Choose a telecom support team or escalate an unclear report.','Fiber connection offline',{Network:/fiber|offline|signal/i,Devices:/router|handset/i,Accounts:/account|payment/i})
+
+add('CAD process selection','Computer vision','Explore how three views can contribute to a manufacturing recommendation.','Front view|Side and top|Pool votes',['Front','Side','Top'].map((k,i)=>[k+' view prediction',i===1?'Turning':'Milling',['Milling','Turning','Sheet metal','Additive','Tube','Injection molding']]),'Simulates voting on three supplied predictions. A multi-view CNN would typically pool image features. This demo does not interpret CAD files.',(...a)=>{let r=a.find(t=>a.filter(x=>x===t).length>=2);return [r||'Review required',{'Votes':a.join(' / '),'Agreement':(r?a.filter(t=>t===r).length:1)+' of 3'},!r]})
+
+add('Wafer fault detection','Manufacturing ML','Locate unusual sensor readings against a reference band.','Read sensors|Compare limits|Flag anomalies',[['Sensor readings','49,51,62,48,50'],['Deviation allowed from 50','5']],'A simple threshold baseline for a sensor classification pipeline. Try a tolerance of 12.',(s,t)=>{let a=s.split(',').map(num),v=num(t),r=a.map((x,i)=>Math.abs(x-50)>v?'S'+(i+1)+' = '+x:'').filter(Boolean);return [r.length?'Inspect wafer':'Within band',{'Flagged sensors':r.join(', ')||'None','Readings':a.length},!!r.length]})
+
+add('Safety boundary','Edge vision','Move a simulated detection across a virtual boundary.','Read position|Compare line|Simulate alert',[['Hand position · 0–100','71'],['Boundary · 0–100','65']],'Illustrates a decision after object detection. No camera or equipment connection. Never use this illustration as a safety control.',(s,t)=>{let x=num(s),y=num(t);if(Math.max(x,y)>100)throw Error('Use positions from 0 to 100.');return [x>=y?'Simulated alert':'Before line',{'Position':x,'Distance to line':Math.abs(x-y)},x>=y]})
+
+add('Survey insights','Speech analytics','Identify recurring themes in a set of survey transcripts.','Read responses|Match themes|Count mentions',[['One response per line','Price is high but signal is good.\nSignal drops often.\nSupport was helpful.','area']],'Text stage of a speech analytics workflow. Each topic counts once per line. Counts reflect mentions, not sentiment.',s=>['Topics counted',Object.fromEntries(['price','signal','support','speed'].map(w=>[w,s.toLowerCase().split('\n').filter(l=>words(l).has(w)).length]))])
+let active;
+function el(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+const number=i=>String(i+1).padStart(2,'0');
+el($('menu'),'small','Project lab / 12 demos')
+projects.forEach((p,i)=>{const b=el($('menu'),'button','');el(b,'span',number(i));el(b,'div',p.name);b.onclick=()=>location.hash='demo-'+(i+1);el($('picker'),'option',number(i)+'  '+p.name).value=i})
+$('picker').onchange=e=>location.hash='demo-'+(+e.target.value+1)
+// Render submitted data as plain text only.
+function run(){
+ let status,values,warn;
+ try{let args=Array.from($('fields').querySelectorAll('textarea,input,select'),x=>x.value.trim());if(args.includes(''))throw Error('Complete all fields.');[status,values,warn]=active.run(...args)}
+ catch(e){status='Check input';values={'Please correct':e.message};warn=true}
+ $('status').textContent=status;$('status').className=warn?'warn':'';$('results').replaceChildren()
+ for(let [k,v] of Object.entries(values)){el($('results'),'dt',k);el($('results'),'dd',v)}
+}
+function show(){
+ let i=projects.findIndex((_,i)=>location.hash==='#demo-'+(i+1));if(i<0)i=0;
+ active=projects[i];$('picker').value=i;document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-current',k===i))
+ $('title').textContent=active.name;$('category').textContent=number(i)+' / 12   •   '+active.area;$('intro').textContent=active.goal;$('notes').textContent=active.notes;
+ $('flow').replaceChildren();active.flow.forEach((t,j)=>{let d=el($('flow'),'div','');el(d,'small','STEP '+number(j));d.append(t)})
+ $('fields').replaceChildren()
+ active.fields.forEach(([label,v,type],j)=>{let l=el($('fields'),'label',label);let x=el($('fields'),Array.isArray(type)?'select':type?'textarea':'input','');if(Array.isArray(type))type.forEach(t=>el(x,'option',t));x.id=l.htmlFor='field'+j;x.value=v;if(x.tagName!=='SELECT')x.maxLength=3000})
+ run()
+}
+$('form').onsubmit=e=>{e.preventDefault();run();if(innerWidth<=850)$('status').scrollIntoView({block:'center'})}
+$('fields').oninput=()=>{$('status').textContent='Run to update';$('results').replaceChildren()}
+$('reset').onclick=show;window.onhashchange=show;show()
+</script>
+</body></html>
