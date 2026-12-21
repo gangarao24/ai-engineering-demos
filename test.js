@@ -19,3 +19,7 @@ assert.equal(demos[4].run('order invoice')[0],'Manual review');
 assert.equal(demos[9].run('51,55','5')[0],'Within band');
 assert.equal(demos[0].run('Limit: $80,000.50','A,80000.50')[0],'Amounts match');
 assert.throws(()=>demos[0].run('Limit: 100','A,-100'));
+const underwriting = demos[0];
+const sample = underwriting.run(...underwriting.fields.map(field => field[1]));
+assert.equal(sample[1]['Retrieved evidence'], 'Limit: 85000');
+assert.equal(underwriting.run('Limit: 80000','A,80000')[1]['Retrieved evidence'], 'Limit: 80000');
